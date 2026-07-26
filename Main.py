@@ -20,3 +20,5 @@ def menu_principal():
 
 if __name__ == '__main__': #Funcionamento do motor
     main()
+
+#Pull

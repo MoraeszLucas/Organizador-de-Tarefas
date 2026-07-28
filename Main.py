@@ -1,3 +1,4 @@
+import sqlite3
 def main(): #Motor principal do app
     mensagem_bemvindo()
     menu_principal()
@@ -18,10 +19,22 @@ def menu_principal():
         print('Selecione uma função válida!')
         menu_principal()
 
+def conectar_banco():
+    conexao = sqlite3.connect('Organizador.sqlite')
+    return conexao
+
 def criar_conta():
     print("\n Criar Conta ")
     usuario = input("Digite o nome de usuário: ")
     senha = input("Crie uma senha: ")
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+    cursor.execute(
+        'INSERT INTO usuario ("Usuário", "Senha") VALUES (?, ?)',
+        (usuario, senha)
+    )
+    conexao.commit()
+    conexao.close()
     print(f"\nConta criada com sucesso, {usuario}!")
     ambiente_trabalho(usuario)
 
@@ -67,5 +80,4 @@ def mostrar_tarefas(tarefas):
 
 if __name__ == '__main__': #Funcionamento do motor
     main()
-#pull
 

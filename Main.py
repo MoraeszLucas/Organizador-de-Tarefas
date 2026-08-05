@@ -19,18 +19,32 @@ def menu_principal():
         print('Selecione uma função válida!')
         menu_principal()
 
+
 def conectar_banco():
-    conexao = sqlite3.connect('Organizador.sqlite')
-    return conexao
+  conexao = sqlite3.connect("Organiza.sqlite")
+  cursor = conexao.cursor()
+  cursor.execute(""" 
+    CREATE TABLE IF NOT EXISTS Usuários(
+    id INTEGER PRIMARY KEY AUTOINCREMENT ,
+    "Usuário" TEXT NOT NULL,
+    "Senha" TEXT NOT NULL
+    )
+  """)
+
+  conexao.commit()
+  return conexao
+
+
 
 def criar_conta():
     print("\n Criar Conta ")
     usuario = input("Digite o nome de usuário: ")
     senha = input("Crie uma senha: ")
+    conexao = sqlite3.connect("Organiza.sqlite")
     conexao = conectar_banco()
     cursor = conexao.cursor()
     cursor.execute(
-        'INSERT INTO usuario ("Usuário", "Senha") VALUES (?, ?)',
+        'INSERT INTO Usuários ("Usuário" , "Senha") VALUES (?, ?)',
         (usuario, senha)
     )
     conexao.commit()
@@ -41,8 +55,23 @@ def criar_conta():
 def fazer_login():
     usuario = input("Digite o nome de usuário: ")
     senha = input("Digite sua senha: ")
-    print(f"\nLogin realizado com sucesso, {usuario}!")
-    ambiente_trabalho(usuario)
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+    cursor.execute(
+        'SELECT * FROM Usuários WHERE "Usuário" = ? AND "Senha" = ?',
+        (usuario, senha)
+    )
+    resultado = cursor.fetchone()
+    conexao.close()
+
+    if resultado:
+        print(f"\nLogin realizado com sucesso, {usuario}!")
+        ambiente_trabalho(usuario)
+    else:
+        print("\n Usuário ou senha incorretos. Tente Novamente.")
+        menu_principal()
+
+    
 
 def ambiente_trabalho(usuario):
     tarefas = []
